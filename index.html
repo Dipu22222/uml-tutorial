@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UML Modeling Tutorial</title>
+<meta name="description" content="A clean, example-based tutorial on the six core UML diagrams.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📐%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<noscript><style>.rv{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<div id="bar"></div>
+<nav><span class="brand">📐 UML Tutorial</span><div class="links"><a href="#usecase">Use case</a><a href="#package">Package</a><a href="#class">Class</a><a href="#sequence">Sequence</a><a href="#state">State</a><a href="#activity">Activity</a><a href="#summary">Cheat sheet</a></div><button id="theme" aria-label="Toggle dark mode">🌙</button></nav>
+<header class="hero">
+<span class="pill">Software Engineering · Software Modeling</span>
+<h1>Learn <span>UML diagrams</span> the easy way</h1>
+<p>Six core diagrams, explained with the examples from your slides, with clear visuals and quick self-checks.</p>
+<a class="btn" href="#usecase">Start learning</a>
+<div class="stats"><div><b>6</b><small>Diagram types</small></div><div><b>9</b><small>Visual examples</small></div><div><b>7</b><small>Quick checks</small></div></div>
+</header>
+<main>
+<section id="usecase" class="rv" style="--c:#2563eb"><div class="head"><div class="num">1</div><h2>Use case diagrams</h2><span class="tag">Requirements</span></div><p class="sub">What can users do with the system?</p><div class="grid"><div class="mini"><b>Actor</b><span>A person or system outside the system, such as Customer or Shipping Company.</span></div><div class="mini"><b>Use case</b><span>An oval for one task the system supports, such as PlaceOrder.</span></div><div class="mini"><b>System boundary</b><span>The box around the use cases. Lines to actors are communication relationships.</span></div></div><pre class="mermaid">
+flowchart LR
+  C(["Customer"]) --- PO
+  C --- CO
+  C --- CS
+  C --- SC
+  subgraph SYS["Mail order system"]
+    PO(["PlaceOrder"])
+    CO(["CancelOrder"])
+    CS(["CheckOrderStatus"])
+    SC(["SendCatalog"])
+    SP(["ShipProduct"])
+  end
+  SP --- SH(["Shipping Company"])
+  SP --- D(["Dispatcher"])
+</pre><p class="cap">Mail order system (slide example)</p><h3>Writing a use case description</h3><p>Each use case has a template: <code>name</code> <code>ID</code> <code>actors</code> <code>preconditions</code> <code>flow of events</code> <code>postconditions</code>. Example <b>PayVAT (UC1)</b>: actors are Company and Government. Precondition: it is the end of a business quarter. Flow: the company starts it, the system works out the VAT owed, then sends an electronic payment. Postcondition: the Government receives the correct amount.</p><h3>Branches and loops</h3><ul><li><b>Branch in the normal flow:</b> “If the Customer selects delete item…” (ManageBasket).</li><li><b>Alternative flow:</b> may happen at any time, often an exceptional case, such as leaving the screen.</li><li><b>Loops</b> (rare): <code>For each product found</code> and <code>While the Customer is browsing</code>.</li></ul><h3>Advanced features</h3><div class="grid"><div class="mini"><b>Generalization</b><span>“Open file by typing name” and “Open file by browsing” specialize “Open file”.</span></div><div class="mini"><b>«extend»</b><span>A branching flow that is complex or reused, such as opening a file that does not exist.</span></div><div class="mini"><b>«include»</b><span>A complex part of the normal flow that can stand alone, such as Browse for file.</span></div></div><pre class="mermaid">
+flowchart BT
+  T(["Open file by typing name"]) -->|specializes| O(["Open file"])
+  B(["Open file by browsing"]) -->|specializes| O
+  N(["Attempt to open file that does not exist"]) -. "«extend»" .-> T
+  B -. "«include»" .-> BR(["Browse for file"])
+</pre><details><summary>Quick check</summary><p>Which relationship fits a part of the normal flow used by several use cases? <b>«include»</b></p></details></section>
+<section id="package" class="rv" style="--c:#7c3aed"><div class="head"><div class="num">2</div><h2>Package diagrams</h2><span class="tag">Structure</span></div><p class="sub">How is the system grouped into parts?</p><div class="grid"><div class="mini"><b>Package</b><span>Logically groups other elements such as packages and classes.</span></div><div class="mini"><b>Dependency</b><span>A depends on B when it is based on functionality provided by B. Changing B may affect A.</span></div></div><pre class="mermaid">
+flowchart TB
+  V["«subsystem»<br/>AddressBookView"] -.-> C["«subsystem»<br/>AddressBookControl"]
+  C -.-> V
+  C -.-> M["«subsystem»<br/>AddressBookModel"]
+  V -.-> M
+</pre><p class="cap">Dashed arrows are dependencies (slide example)</p><details><summary>Quick check</summary><p>If AddressBookModel changes, what may be affected? <b>AddressBookView and AddressBookControl, because both depend on it.</b></p></details></section>
+<section id="class" class="rv" style="--c:#db2777"><div class="head"><div class="num">3</div><h2>Class diagrams</h2><span class="tag">Structure</span></div><p class="sub">What are the classes and how are they related?</p><div class="grid"><div class="mini"><b>Class box</b><span>Name, attributes and operations. Use - for private and + for public.</span></div><div class="mini"><b>Association</b><span>How objects of two classes relate. Multiplicity: 1, *, 1..*, 0..1, 0,3..8.</span></div><div class="mini"><b>Labels and direction</b><span>Name in the middle, roles near classes. Reflexive links are allowed. Arrows limit direction.</span></div><div class="mini"><b>Aggregation</b><span>Hollow diamond. Part-whole where parts may be shared (Order and Address).</span></div><div class="mini"><b>Composition</b><span>Filled diamond. Strong aggregation where parts are not shared (Building and Room).</span></div><div class="mini"><b>Generalization</b><span>A superclass specialized into subclasses. In code this is inheritance.</span></div><div class="mini"><b>Interface</b><span>Part of the visible behavior of objects. Employee and ATM can both be a Cashier.</span></div></div><pre class="mermaid">
+classDiagram
+  class Rectangle {
+    -int height
+    -int width
+    +getArea() int
+    +resize(int, int)
+  }
+  Employee "*" --> "1" Company : worksFor
+  Day "1" --> "*" Note
+  Order "*" o-- "1" Address
+  Building "1" *-- "*" Room
+  Animal <|-- AquaticAnimal
+  Animal <|-- LandAnimal
+  class Cashier {
+    <<interface>>
+    withdraw()
+    deposit()
+  }
+  Cashier <|.. Employee
+  Cashier <|.. ATM
+</pre><p class="cap">The notation from the slides in one view</p><h3>Aggregation vs. composition in code</h3><div class="scroll"><table><tr><th>Aggregation</th><th>Composition</th></tr><tr><td>The part is created outside and <i>passed in</i>: <code>new Order(a)</code>. Two orders can share one address.</td><td>The whole <i>creates</i> its parts: <code>livingRoom = new Room()</code>. Two buildings never share a room.</td></tr></table></div><details><summary>Quick check</summary><p>A Company has exactly one BoardOfDirectors and the reverse. What is the multiplicity at each end? <b>1 and 1.</b></p></details></section>
+<section id="sequence" class="rv" style="--c:#ea580c"><div class="head"><div class="num">4</div><h2>Sequence diagrams</h2><span class="tag">Behavior</span></div><p class="sub">How do objects work together over time?</p><div class="tip">A class diagram does not show how objects collaborate to realize a use case. A sequence diagram does.</div><ul><li>Objects sit at the top, time runs downward, and the thin rectangle is a method execution.</li><li>A dashed arrow marked <code>create</code> builds a new object.</li><li><code>opt</code> is optional, <code>alt</code> gives alternatives ([condition1], [condition2], [else]), <code>loop</code> repeats.</li></ul><pre class="mermaid">
+sequenceDiagram
+  participant G as :GUI
+  participant CS as :CourseSection
+  participant C as :Course
+  participant S as aStudent:Student
+  participant R as :Registration
+  G->>CS: requestToRegister(aStudent)
+  CS->>C: getPrerequisite()
+  C-->>CS: prereq
+  CS->>S: hasPassedCourse(prereq)
+  S-->>CS: hasPrerequisite
+  opt hasPrerequisite
+    CS-->>R: create
+    R->>S: addToSchedule()
+    R->>CS: addToRegistrationList()
+  end
+</pre><p class="cap">Registering for a course (slide example)</p><pre class="mermaid">
+sequenceDiagram
+  actor U as User
+  participant B as :Bill
+  participant P as :Purchase
+  participant I as :Item
+  U->>B: computeTotal
+  loop 0..numPurchases
+    B->>P: getSubtotal
+    P->>I: getUnitPrice
+  end
+</pre><p class="cap">Iterative interaction: computing a bill’s total</p><details><summary>Quick check</summary><p>Which fragment shows “only if the student has the prerequisite”? <b>opt</b></p></details></section>
+<section id="state" class="rv" style="--c:#059669"><div class="head"><div class="num">5</div><h2>State diagrams</h2><span class="tag">Behavior</span></div><p class="sub">How does an object or system change state?</p><div class="grid"><div class="mini"><b>States</b><span>One at a time. Rounded boxes. A black circle starts and a ringed circle ends.</span></div><div class="mini"><b>Transitions</b><span>Instant changes labelled [trigger] [guard] / [action].</span></div><div class="mini"><b>Behaviors</b><span>entry/ on entering, exit/ on leaving, do/ while in the state.</span></div><div class="mini"><b>Time-outs</b><span>Written as after(…), such as after(25s).</span></div></div><pre class="mermaid">
+stateDiagram-v2
+  [*] --> XTurn
+  XTurn --> OTurn
+  OTurn --> XTurn
+  XTurn --> XWin
+  XTurn --> Tie
+  OTurn --> Tie
+  OTurn --> OWin
+  XWin --> [*]
+  Tie --> [*]
+  OWin --> [*]
+</pre><p class="cap">Tic-tac-toe at the requirements level</p><pre class="mermaid">
+stateDiagram-v2
+  [*] --> RedLight
+  RedLight --> GreenLight : after(30s)
+  GreenLight --> YellowLight : after(25s)
+  YellowLight --> RedLight : after(5s)
+</pre><p class="cap">Traffic light control logic</p><details><summary>Quick check</summary><p>In after(25s), what is the trigger? <b>The passage of time.</b></p></details></section>
+<section id="activity" class="rv" style="--c:#0891b2"><div class="head"><div class="num">6</div><h2>Activity diagrams</h2><span class="tag">Behavior</span></div><p class="sub">What are the steps of a process or algorithm?</p><div class="grid"><div class="mini"><b>Fork</b><span>One incoming, several outgoing. Execution splits into concurrent threads.</span></div><div class="mini"><b>Join</b><span>Several incoming, one outgoing. Waits until all incoming have occurred.</span></div><div class="mini"><b>Rendezvous</b><span>Several incoming and outgoing. All outgoing may occur once all incoming have.</span></div><div class="mini"><b>Swimlanes</b><span>Show which class does each activity, such as Student and CourseSection.</span></div></div><pre class="mermaid">
+flowchart TD
+  S(("start")) --> A["Receive course registration request"]
+  A --> F["fork"]
+  F --> B["Check prerequisites"]
+  F --> V["Verify course not full"]
+  B --> D1{"has prereqs?"}
+  D1 -->|hasPrereqs| J["join"]
+  D1 -->|doesNotHavePrereqs| P["Check special permission"]
+  P --> D2{"permission?"}
+  D2 -->|hasPermission| J
+  D2 -->|noPermission| E1(("end"))
+  V --> D3{"full?"}
+  D3 -->|notFull| J
+  D3 -->|full| E2(("end"))
+  J --> C["Complete registration"] --> E3(("end"))
+</pre><p class="cap">Course registration with two concurrent checks (slide example)</p><details><summary>Quick check</summary><p>Why is there a join before “Complete registration”? <b>Registration can complete only when both concurrent checks have finished.</b></p></details></section>
+<section id="summary" class="rv" style="--c:#2563eb"><div class="head"><div class="num">7</div><h2>Cheat sheet</h2><span class="tag">Review</span></div><p class="sub">All six diagrams at a glance</p><div class="scroll"><table><tr><th>Diagram</th><th>Answers</th><th>Key symbols</th></tr><tr><td>Use case</td><td>What can users do?</td><td>Actor, use case, boundary, «include», «extend»</td></tr><tr><td>Package</td><td>How is it grouped?</td><td>Package, dependency</td></tr><tr><td>Class</td><td>Which classes and relations?</td><td>Association, multiplicity, aggregation, composition, generalization, interface</td></tr><tr><td>Sequence</td><td>How do objects collaborate?</td><td>Lifeline, message, opt, alt, loop</td></tr><tr><td>State</td><td>How does behavior change?</td><td>State, transition, entry/exit/do</td></tr><tr><td>Activity</td><td>What is the process flow?</td><td>Action, decision, fork, join, swimlane</td></tr></table></div></section>
+</main>
+<footer>Based on the Software Modeling slides · examples from Lethbridge and Laganière (2005)</footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
